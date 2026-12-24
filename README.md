@@ -24,12 +24,20 @@ You do not need Xcode, Homebrew, `jq`, Python or any API key to run the app.
 ## Install
 
 1. Download `ClaudeBudgetBar-<version>.zip` from the repository's **Releases** page (or from the **Actions** run's artifacts).
-2. Unzip it and drag **ClaudeBudgetBar.app** into **Applications**.
-3. Open it. The app is not notarized, so macOS blocks the first launch. Allow it with either:
-   - **System Settings → Privacy & Security → "Open Anyway"** (shown right after the blocked attempt), or
-   - Terminal: `xattr -dr com.apple.quarantine /Applications/ClaudeBudgetBar.app`
+2. Unzip it and drag **ClaudeBudgetBar.app** into **Applications**. Move it there before opening it, because running it from Downloads can break Launch at login.
+3. **Open it, and allow it in macOS.** The app is not notarized by Apple, so macOS blocks the first launch with a warning that it can't verify the app. This is expected.
+   1. Click **Done** on the warning. Do **not** click "Move to Trash".
+   2. Open **System Settings → Privacy & Security** and scroll to the **Security** section.
+   3. Find the message *"ClaudeBudgetBar" was blocked to protect your Mac* and click **Open Anyway**.
+   4. Enter your Mac password, then click **Open Anyway** again in the dialog that follows.
+
+   The Open Anyway button appears for about an hour after a blocked attempt. If it isn't there, open the app once more to trigger the warning, then check again.
+
+   Prefer Terminal? This does the same thing: `xattr -dr com.apple.quarantine /Applications/ClaudeBudgetBar.app`
 4. macOS asks whether `ClaudeBudgetBar` may use the Keychain item **"Claude Code-credentials"**. Choose **Always Allow**. This is how the app reads your Claude Code login.
 5. The menu bar item appears after a few seconds. Click it for the card. To start it automatically, open **Settings → Launch at login**.
+
+To check your download, run `shasum -a 256 -c ClaudeBudgetBar-<version>.zip.sha256` next to the `.sha256` file from the same release.
 
 ## How to read the card
 
@@ -62,6 +70,7 @@ Settings are stored locally and survive restarts. If Claude raises your limit mi
 - The token is never written to disk or logged. The only file the app saves is your last spend total, in `~/Library/Application Support/ClaudeBudgetBar/last.json`.
 - No analytics, no other servers.
 - It refreshes every 15 minutes, when you open the card and when the Mac wakes.
+- The code is open so you can see exactly what it does with your token. See [SECURITY.md](SECURITY.md) for how credentials are handled and how to report a vulnerability privately.
 
 ## Limitations
 
@@ -73,9 +82,12 @@ Settings are stored locally and survive restarts. If Claude raises your limit mi
 
 This is an unofficial tool and is not affiliated with Anthropic. It reuses your Claude Code login to read your own usage. Check your organization's policy and Anthropic's terms before using or sharing it, especially on a company-managed account.
 
-## License
+## Troubleshooting
 
-MIT, see [LICENSE](LICENSE).
+- **macOS says the app will damage your computer, or offers to move it to Trash:** this is the warning for apps that are not notarized. Follow step 3 under Install.
+- **Launch at login won't turn on:** make sure the app is in Applications, then try again.
+- **"No spend limit on this account":** your Claude account has no monthly spend limit, so there is nothing to track.
+- **The card shows "Stale":** the last refresh failed. Check that Claude Code is signed in, then click Refresh.
 
 ## Uninstall
 
@@ -100,3 +112,7 @@ Requires the Xcode command line tools (`xcode-select --install`).
 `scripts/dev.sh snapshot` renders the card with test numbers to `build/`, for example `./scripts/dev.sh snapshot 400 500` for an over-budget view.
 
 Pushing a tag such as `v1.0.0` makes GitHub Actions build the zip and attach it to a Release.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -20,4 +20,5 @@ echo "architectures: $(lipo -archs "$APP/Contents/MacOS/ClaudeBudgetBar")"
 "$APP/Contents/MacOS/ClaudeBudgetBar" --selftest | tail -1
 
 ditto -c -k --keepParent "$APP" "dist/ClaudeBudgetBar-$VERSION.zip"
+(cd dist && shasum -a 256 "ClaudeBudgetBar-$VERSION.zip" > "ClaudeBudgetBar-$VERSION.zip.sha256")
 echo "built dist/ClaudeBudgetBar-$VERSION.zip"
